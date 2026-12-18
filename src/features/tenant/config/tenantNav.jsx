@@ -11,6 +11,7 @@ import AssignmentTurnedInRoundedIcon from '@mui/icons-material/AssignmentTurnedI
 import FolderSharedRoundedIcon from '@mui/icons-material/FolderSharedRounded';
 import PsychologyRoundedIcon from '@mui/icons-material/PsychologyRounded';
 import ReceiptLongRoundedIcon from '@mui/icons-material/ReceiptLongRounded';
+import WorkOutlineRoundedIcon from '@mui/icons-material/WorkOutlineRounded';
 import {
   DEFAULT_SETTINGS_PATH,
   settingsNavChildren,
@@ -34,6 +35,7 @@ const ICONS = {
   performance: AssignmentTurnedInRoundedIcon,
   skills: PsychologyRoundedIcon,
   expense: ReceiptLongRoundedIcon,
+  jd: WorkOutlineRoundedIcon,
   'document-centre': FolderSharedRoundedIcon,
   payroll: AttachMoneyRoundedIcon,
   settings: SettingsRoundedIcon,
@@ -187,6 +189,13 @@ export const TENANT_NAV_CONFIG = [
         permission: 'employees.skills:read',
       },
     ],
+  },
+  {
+    key: 'jd',
+    label: 'Job Demand',
+    path: '/jd',
+    module: 'jd',
+    permissions: ['jd.requests:read', 'jd.requests:apply'],
   },
   { key: 'people', label: 'People', path: '/people', module: 'employees', permission: 'employees:read' },
   { key: 'employees', label: 'Employees', path: '/employees', module: 'employees', permission: 'employees:read' },

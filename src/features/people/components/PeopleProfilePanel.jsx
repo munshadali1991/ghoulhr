@@ -3,18 +3,14 @@ import {
   Avatar,
   Box,
   CircularProgress,
-  Dialog,
-  DialogContent,
-  Grid,
-  IconButton,
   Link,
   Stack,
   Typography,
 } from '@mui/material';
-import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import WorkOutlineRoundedIcon from '@mui/icons-material/WorkOutlineRounded';
 import ApartmentRoundedIcon from '@mui/icons-material/ApartmentRounded';
 import { usePersonDetail } from '../hooks/usePeopleQueries';
+import { PeopleEmptyState } from './PeopleEmptyState';
 
 function formatDate(value) {
   if (!value) return '—';
@@ -38,7 +34,7 @@ function Field({ label, children }) {
       >
         {label}
       </Typography>
-      <Box sx={{ typography: 'body2', fontWeight: 600, color: 'text.primary' }}>
+      <Box sx={{ typography: 'body2', fontWeight: 600, color: 'text.primary', wordBreak: 'break-word' }}>
         {children ?? '—'}
       </Box>
     </Box>
@@ -51,29 +47,39 @@ function statusLabel(status) {
   return status.charAt(0) + status.slice(1).toLowerCase().replace(/_/g, ' ');
 }
 
-/**
- * @param {{
- *   open: boolean,
- *   employeeId: string | null | undefined,
- *   onClose: () => void,
- *   onOpenPerson: (employeeId: string) => void,
- * }} props
- */
-export function PeopleProfileDialog({ open, employeeId, onClose, onOpenPerson }) {
-  const detailQuery = usePersonDetail(employeeId, open && Boolean(employeeId));
-  const person = detailQuery.data;
-  const errorStatus = detailQuery.error?.status;
-
-  const initials = (person?.name || '?')
+function initialsFromName(name) {
+  return (name || '?')
     .split(/\s+/)
     .filter(Boolean)
     .slice(0, 2)
     .map((p) => p[0]?.toUpperCase())
     .join('');
+}
+
+/**
+ * In-page profile for the People directory. Renders an empty prompt when no
+ * person is selected so the list stays usable beside it.
+ *
+ * @param {{
+ *   employeeId: string | null | undefined,
+ *   onOpenPerson: (employeeId: string) => void,
+ * }} props
+ */
+export function PeopleProfilePanel({ employeeId, onOpenPerson }) {
+  const detailQuery = usePersonDetail(employeeId, Boolean(employeeId));
+  const person = detailQuery.data;
+  const errorStatus = detailQuery.error?.status;
 
   let body = null;
 
-  if (detailQuery.isLoading) {
+  if (!employeeId) {
+    body = (
+      <PeopleEmptyState
+        title="Select a person"
+        description="Choose someone from the directory to view their profile."
+      />
+    );
+  } else if (detailQuery.isLoading) {
     body = (
       <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
         <CircularProgress />
@@ -89,17 +95,17 @@ export function PeopleProfileDialog({ open, employeeId, onClose, onOpenPerson })
     body = <Alert severity="warning">Profile not found.</Alert>;
   } else {
     body = (
-      <>
-        <Stack direction="row" spacing={2} alignItems="center" sx={{ minWidth: 0, mb: 3, pr: 5 }}>
+      <Box sx={{ containerType: 'inline-size' }}>
+        <Stack direction="row" spacing={2} alignItems="center" sx={{ minWidth: 0, mb: 3 }}>
           <Avatar
             src={person.profilePhotoPreviewUrl || undefined}
             alt={person.name}
             sx={{ width: 64, height: 64, fontSize: 24 }}
           >
-            {initials}
+            {initialsFromName(person.name)}
           </Avatar>
           <Box sx={{ minWidth: 0 }}>
-            <Typography variant="h6" fontWeight={700} noWrap>
+            <Typography variant="h6" fontWeight={700}>
               {person.name}
             </Typography>
             <Typography variant="body2" color="text.secondary">
@@ -108,8 +114,17 @@ export function PeopleProfileDialog({ open, employeeId, onClose, onOpenPerson })
           </Box>
         </Stack>
 
-        <Grid container spacing={3}>
-          <Grid size={{ xs: 12, md: 6 }}>
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: '1fr',
+            columnGap: 4,
+            '@container (min-width: 520px)': {
+              gridTemplateColumns: '1fr 1fr',
+            },
+          }}
+        >
+          <Box>
             <Stack spacing={1} sx={{ mb: 2.5 }}>
               <Stack direction="row" spacing={1} alignItems="center">
                 <WorkOutlineRoundedIcon fontSize="small" color="action" />
@@ -136,9 +151,9 @@ export function PeopleProfileDialog({ open, employeeId, onClose, onOpenPerson })
             </Field>
             <Field label="Home address">{person.address || '—'}</Field>
             <Field label="Phone number">{person.phoneNumber || '—'}</Field>
-          </Grid>
+          </Box>
 
-          <Grid size={{ xs: 12, md: 6 }}>
+          <Box>
             <Typography variant="subtitle2" fontWeight={700} sx={{ mb: 1.5 }}>
               Manager
             </Typography>
@@ -177,36 +192,24 @@ export function PeopleProfileDialog({ open, employeeId, onClose, onOpenPerson })
             <Field label="Employee code">{person.employeeCode || '—'}</Field>
             <Field label="Date of joining">{formatDate(person.dateOfJoining)}</Field>
             <Field label="Status">{statusLabel(person.status)}</Field>
-          </Grid>
-        </Grid>
-      </>
+          </Box>
+        </Box>
+      </Box>
     );
   }
 
+  const centered = !employeeId || !person || detailQuery.isLoading || Boolean(detailQuery.error);
+
   return (
-    <Dialog
-      open={open}
-      onClose={onClose}
-      maxWidth="md"
-      fullWidth
-      scroll="body"
-      PaperProps={{
-        sx: {
-          borderRadius: 2,
-          m: 2,
-          position: 'relative',
-        },
+    <Box
+      sx={{
+        flex: 1,
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: centered ? 'center' : 'flex-start',
       }}
     >
-      <IconButton
-        aria-label="Close profile"
-        onClick={onClose}
-        size="small"
-        sx={{ position: 'absolute', top: 12, right: 12, zIndex: 1 }}
-      >
-        <CloseRoundedIcon />
-      </IconButton>
-      <DialogContent sx={{ p: { xs: 2.5, sm: 3.5 } }}>{body}</DialogContent>
-    </Dialog>
+      {body}
+    </Box>
   );
 }

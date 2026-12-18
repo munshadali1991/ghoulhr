@@ -308,6 +308,15 @@ export const PAYROLL_ACCESS = {
   run: 'payroll:run',
 };
 
+/** @type {{ module: string, read: string, apply: string, upload: string, act: string }} */
+export const JD_ACCESS = {
+  module: 'jd',
+  read: 'jd.requests:read',
+  apply: 'jd.requests:apply',
+  upload: 'jd.candidates:write',
+  act: 'jd.candidates:act',
+};
+
 /** @type {{ module: string, essRead: string, read: string, write: string }} */
 export const DOCUMENTS_ACCESS = {
   module: 'documents',
@@ -335,6 +344,7 @@ export const ACCESS_REGISTRY = {
   ess: ESS_ACCESS,
   approvals: APPROVALS_ACCESS,
   expenseFinance: EXPENSE_FINANCE_ACCESS,
+  jd: JD_ACCESS,
   payroll: PAYROLL_ACCESS,
   documents: DOCUMENTS_ACCESS,
   dashboards: DASHBOARDS,

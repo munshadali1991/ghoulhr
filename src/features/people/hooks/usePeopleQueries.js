@@ -1,5 +1,9 @@
-import { useQuery } from '@tanstack/react-query';
+import { useCallback } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import * as api from '../api/peopleApi';
+
+/** Keep a profile warm so moving between people does not refetch immediately. */
+const PERSON_DETAIL_STALE_TIME = 60 * 1000;
 
 export const peopleKeys = {
   all: ['people'],
@@ -39,7 +43,24 @@ export function usePersonDetail(employeeId, enabled = true) {
     queryKey: peopleKeys.detail(employeeId),
     queryFn: () => api.getPersonById(employeeId),
     enabled: Boolean(employeeId) && enabled,
+    staleTime: PERSON_DETAIL_STALE_TIME,
   });
+}
+
+/** Warm the profile cache on hover so the pane opens without a spinner. */
+export function usePrefetchPersonDetail() {
+  const queryClient = useQueryClient();
+  return useCallback(
+    (employeeId) => {
+      if (!employeeId) return;
+      void queryClient.prefetchQuery({
+        queryKey: peopleKeys.detail(employeeId),
+        queryFn: () => api.getPersonById(employeeId),
+        staleTime: PERSON_DETAIL_STALE_TIME,
+      });
+    },
+    [queryClient],
+  );
 }
 
 /**

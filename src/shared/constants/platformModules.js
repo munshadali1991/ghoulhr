@@ -10,6 +10,7 @@ export const PLATFORM_MODULES = [
   { code: 'tracking', name: 'Tracking' },
   { code: 'approvals', name: 'Approvals' },
   { code: 'rbac', name: 'Roles & Permissions' },
+  { code: 'jd', name: 'Job Demand' },
 ];
 
 export const ALL_PLATFORM_MODULE_CODES = PLATFORM_MODULES.map((m) => m.code);

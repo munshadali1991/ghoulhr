@@ -4,17 +4,24 @@ import {
   Alert,
   Box,
   Breadcrumbs,
+  Button,
   Tab,
   Tabs,
   Typography,
 } from '@mui/material';
+import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
 import { PageCard } from '@/shared/components/ui/PageCard';
+import { useIsMobileLayout } from '@/shared/hooks/useIsMobileLayout';
 import { useAuthorization } from '@/features/auth/hooks/useAuthorization';
 import { PEOPLE_MODULE_ACCESS } from '@/features/auth/config/accessRegistry';
-import { usePeopleFilterOptions, usePeopleList } from '../hooks/usePeopleQueries';
+import {
+  usePeopleFilterOptions,
+  usePeopleList,
+  usePrefetchPersonDetail,
+} from '../hooks/usePeopleQueries';
 import { PeopleList } from '../components/PeopleList';
 import { PeopleListFilters } from '../components/PeopleListFilters';
-import { PeopleProfileDialog } from '../components/PeopleProfileDialog';
+import { PeopleProfilePanel } from '../components/PeopleProfilePanel';
 
 const DEFAULT_LIMIT = 20;
 const SEARCH_DEBOUNCE_MS = 300;
@@ -39,6 +46,8 @@ function buildStatusQuery(showMode) {
 
 export function PeoplePage() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const isMobile = useIsMobileLayout();
+  const prefetchPerson = usePrefetchPersonDetail();
   const { getAllowedTabs } = useAuthorization();
   const tabs = getAllowedTabs(PEOPLE_MODULE_ACCESS.tabs);
 
@@ -196,6 +205,9 @@ export function PeoplePage() {
     0,
     tabs.findIndex((t) => t.key === activeTabKey),
   );
+  const mobileDetail = isMobile && Boolean(personId);
+  const showList = !mobileDetail;
+  const showDetail = !isMobile || Boolean(personId);
 
   return (
     <Box>
@@ -224,57 +236,124 @@ export function PeoplePage() {
         {tabLabel(activeTabKey)}
       </Typography>
 
-      <PageCard sx={{ p: 2.5 }}>
-        <Box sx={{ mb: 2 }}>
-          <PeopleListFilters
-            search={searchInput}
-            onSearchChange={setSearchInput}
-            departmentId={departmentId}
-            onDepartmentChange={(v) => {
-              setDepartmentId(v);
-              setPage(1);
+      <PageCard
+        sx={{
+          p: 0,
+          overflow: 'hidden',
+          display: 'flex',
+          flexDirection: 'column',
+          minHeight: { md: 480 },
+          height: { md: 'calc(100dvh - 300px)' },
+        }}
+      >
+        {showList ? (
+          <Box
+            sx={{
+              px: 2.5,
+              pt: 2.5,
+              pb: 2,
+              borderBottom: 1,
+              borderColor: 'divider',
+              flexShrink: 0,
             }}
-            designationId={designationId}
-            onDesignationChange={(v) => {
-              setDesignationId(v);
-              setPage(1);
-            }}
-            showMode={showMode}
-            onShowModeChange={handleShowModeChange}
-            departments={departments}
-            designations={designations}
-          />
-        </Box>
+          >
+            <PeopleListFilters
+              search={searchInput}
+              onSearchChange={setSearchInput}
+              departmentId={departmentId}
+              onDepartmentChange={(v) => {
+                setDepartmentId(v);
+                setPage(1);
+              }}
+              designationId={designationId}
+              onDesignationChange={(v) => {
+                setDesignationId(v);
+                setPage(1);
+              }}
+              showMode={showMode}
+              onShowModeChange={handleShowModeChange}
+              departments={departments}
+              designations={designations}
+            />
+          </Box>
+        ) : null}
 
-        {listQuery.error ? (
-          <Alert severity="error" sx={{ mb: 2 }}>
+        {listQuery.error && showList ? (
+          <Alert severity="error" sx={{ m: 2, mb: 0 }}>
             {listQuery.error.message || 'Failed to load people. Please try again.'}
           </Alert>
         ) : null}
 
-        <PeopleList
-          items={items}
-          total={listQuery.data?.total ?? 0}
-          page={listQuery.data?.page ?? page}
-          limit={listQuery.data?.limit ?? limit}
-          loading={listQuery.isFetching}
-          emptyTitle={emptyCopy.title}
-          emptyDescription={emptyCopy.description}
-          onPageChange={(zeroBased) => setPage(zeroBased + 1)}
-          onRowsPerPageChange={(nextLimit) => {
-            setLimit(nextLimit);
-            setPage(1);
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: { xs: 'column', md: 'row' },
+            flex: { md: 1 },
+            minHeight: { md: 0 },
           }}
-          onSelect={(person) => openPerson(person.id)}
-        />
-      </PageCard>
+        >
+          {showList ? (
+            <Box
+              sx={{
+                width: { md: '38%' },
+                minWidth: { md: 280 },
+                maxWidth: { md: 420 },
+                flex: { md: '0 1 400px' },
+                display: 'flex',
+                flexDirection: 'column',
+                minHeight: { md: 0 },
+                borderRight: { md: 1 },
+                borderColor: 'divider',
+                overflow: { md: 'hidden' },
+              }}
+            >
+              <PeopleList
+                items={items}
+                total={listQuery.data?.total ?? 0}
+                page={listQuery.data?.page ?? page}
+                limit={listQuery.data?.limit ?? limit}
+                loading={listQuery.isFetching}
+                selectedId={personId}
+                emptyTitle={emptyCopy.title}
+                emptyDescription={emptyCopy.description}
+                onPageChange={(zeroBased) => setPage(zeroBased + 1)}
+                onRowsPerPageChange={(nextLimit) => {
+                  setLimit(nextLimit);
+                  setPage(1);
+                }}
+                onSelect={(person) => openPerson(person.id)}
+                onPrefetch={prefetchPerson}
+              />
+            </Box>
+          ) : null}
 
-      <PeopleProfileDialog
-        open={Boolean(personId)}
-        employeeId={personId}
-        onClose={closePerson}
-        onOpenPerson={openPerson}
-      />
+          {showDetail ? (
+            <Box
+              sx={{
+                flex: 1,
+                minWidth: 0,
+                minHeight: { md: 0 },
+                overflow: { md: 'auto' },
+                overscrollBehavior: 'contain',
+                display: 'flex',
+                flexDirection: 'column',
+                p: { xs: 2, md: 3 },
+              }}
+            >
+              {isMobile ? (
+                <Button
+                  startIcon={<ArrowBackRoundedIcon />}
+                  onClick={closePerson}
+                  sx={{ mb: 2 }}
+                >
+                  Back to people
+                </Button>
+              ) : null}
+              <PeopleProfilePanel employeeId={personId || null} onOpenPerson={openPerson} />
+            </Box>
+          ) : null}
+        </Box>
+      </PageCard>
     </Box>
   );
 }

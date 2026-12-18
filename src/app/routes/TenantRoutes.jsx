@@ -30,6 +30,7 @@ import { MyAssessmentsPage, PerformanceAssessmentPage, TeamPerformancePage, HrPe
 import { MySkillsPage } from '@/features/employee-portal/pages/skills/MySkillsPage';
 import { SkillSearchPage } from '@/features/skill-search';
 import { DocumentCentrePage } from '@/features/document-centre';
+import { JdCreatePage, JdDetailPage, JdListPage } from '@/features/jd';
 import { RequireAccess } from '@/features/auth/components/RequireAccess';
 import { DashboardRouteGuard } from '@/features/auth/components/DashboardRouteGuard';
 import { getDefaultDashboardPath } from '@/features/auth/config/dashboardRegistry';
@@ -335,6 +336,34 @@ export function TenantRoutes({
           element={
             <RequireAccess module="employees" permission="employees:read">
               <EmployeesPage organizationId={organizationId} />
+            </RequireAccess>
+          }
+        />
+        <Route
+          path="/jd"
+          element={
+            <RequireAccess
+              module="jd"
+              permissions={['jd.requests:read', 'jd.requests:apply']}
+              permissionsMode="any"
+            >
+              <JdListPage />
+            </RequireAccess>
+          }
+        />
+        <Route
+          path="/jd/new"
+          element={
+            <RequireAccess module="jd" permission="jd.requests:apply">
+              <JdCreatePage />
+            </RequireAccess>
+          }
+        />
+        <Route
+          path="/jd/:id"
+          element={
+            <RequireAccess module="jd" permission="jd.requests:read">
+              <JdDetailPage />
             </RequireAccess>
           }
         />

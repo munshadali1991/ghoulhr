@@ -12,13 +12,51 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
-*.local
+coverage
+.vite
 
-# Editor directories and files
+# Environment & secrets
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+*.local
+.secrets
+secrets/
+.npmrc
+
+# Keys, certificates & credential files
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+*.der
+*.jks
+*.keystore
+credentials.json
+*.credentials.json
+client_secret*.json
+*service-account*.json
+
+# Local databases, dumps & backups
+*.sqlite
+*.sqlite3
+*.db
+*.sql
+*.dump
+*.bak
+*.orig
+
+# Editor & OS files
 .vscode/*
 !.vscode/extensions.json
 .idea
 .DS_Store
+Thumbs.db
+Desktop.ini
 *.suo
 *.ntvs*
 *.njsproj

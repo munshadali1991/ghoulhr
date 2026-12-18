@@ -57,6 +57,8 @@ function formatResourceLabel(resource) {
     'approvals.attendance': 'Attendance regularization approvals',
     'approvals.expense': 'Expense approvals',
     'expense.finance': 'Expense finance',
+    'jd.requests': 'Job demands',
+    'jd.candidates': 'Job demand candidates',
     payroll: 'Payroll',
     rbac: 'Roles & Permissions',
     'dashboard.ess': 'Employee home dashboard',
