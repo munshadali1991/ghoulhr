@@ -118,7 +118,6 @@ export function EmployeesPage({ organizationId }) {
     showSnackbar('Employee created successfully!', 'success');
   };
 
-  const openEmployeeWizard = async (employee, mode) => {
   const handleRegenerateCredentials = async (employee) => {
     const confirmed = window.confirm(
       `Regenerate login credentials for "${employee.name}"?\n\nEmail: ${employee.email}\nThe current password will stop working immediately.`,
@@ -169,7 +168,7 @@ export function EmployeesPage({ organizationId }) {
       </Tooltip>
     ) : null;
 
-  const openEditWizard = async (employee) => {
+  const openEmployeeWizard = async (employee, mode) => {
     try {
       const fullEmployee = await getEmployeeById(employee.id);
       setSelectedEmployeeId(employee.id);
@@ -380,7 +379,7 @@ export function EmployeesPage({ organizationId }) {
             {canAddEmployee ? (
               <Button
                 variant="outlined"
-                startIcon={<AddRoundedIcon />}
+                startIcon={<PersonAddRoundedIcon />}
                 onClick={() => setShowAddWizard(true)}
                 sx={{ mt: 2 }}
               >
@@ -421,12 +420,11 @@ export function EmployeesPage({ organizationId }) {
                   },
                 ]}
                 actions={
-                  canUpdate || canResetPassword ? (
-                    <TableRowActions
-                      onEdit={canUpdate ? () => openEditWizard(employee) : undefined}
-                      extra={regenerateAction(employee)}
-                    />
-                  ) : null
+                  <TableRowActions
+                    onView={() => openViewWizard(employee)}
+                    onEdit={canUpdate ? () => openEditWizard(employee) : undefined}
+                    extra={regenerateAction(employee)}
+                  />
                 }
               />
             ))}
@@ -458,9 +456,7 @@ export function EmployeesPage({ organizationId }) {
                 <TableCell><strong>Role</strong></TableCell>
                 <TableCell><strong>Status</strong></TableCell>
                 <TableCell><strong>Join Date</strong></TableCell>
-                {canUpdate || canResetPassword ? (
-                  <TableCell align="right"><strong>Actions</strong></TableCell>
-                ) : null}
+                <TableCell align="right"><strong>Actions</strong></TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -491,18 +487,17 @@ export function EmployeesPage({ organizationId }) {
                         ? new Date(employee.dateOfJoining).toLocaleDateString()
                         : '-'}
                     </TableCell>
-                    {canUpdate || canResetPassword ? (
-                      <TableCell
-                        align="right"
-                        className="table-actions-cell"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <TableRowActions
-                          onEdit={canUpdate ? () => openEditWizard(employee) : undefined}
-                          extra={regenerateAction(employee)}
-                        />
-                      </TableCell>
-                    ) : null}
+                    <TableCell
+                      align="right"
+                      className="table-actions-cell"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <TableRowActions
+                        onView={() => openViewWizard(employee)}
+                        onEdit={canUpdate ? () => openEditWizard(employee) : undefined}
+                        extra={regenerateAction(employee)}
+                      />
+                    </TableCell>
                   </TableRow>
                 ))}
             </TableBody>

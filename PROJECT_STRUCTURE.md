@@ -34,7 +34,7 @@ ghoulhr/
 │       ├── auth/               # Login, password change, cookie session API, guards, access & dashboard registries
 │       ├── document-centre/    # Policies, forms, and Form-16 document centre
 │       ├── employee-portal/    # ESS pages (home, leave, attendance/biometric ops, timesheet, my skills) + orphaned EmployeeRoutes/Layout
-│       ├── employees/          # HR employee directory, 7-step onboarding wizard, reporting managers
+│       ├── employees/          # HR employee directory, 7-step onboarding wizard, credential dialogs, reporting managers
 │       ├── expense/            # ESS expense claims, manager approvals, finance payout queue, expense settings
 │       ├── jd/                 # Job Demand requisitions, candidate resume upload/preview, shortlisting & interviews
 │       ├── org-admin/          # HR dashboard home (OrgAdminHome) & ModulePlaceholderPage (+ orphaned OrgAdminLayout/Nav)
@@ -57,7 +57,7 @@ ghoulhr/
 │       │   ├── skills/         # Skill master catalog (categories, subcategories, skills)
 │       │   └── timesheet/      # Timesheet general rules & project/task categories
 │       ├── skill-search/       # HR skill search across employees & skill profile panel
-│       ├── super-admin/        # Platform operator UI: overview, organizations, subscriptions/modules, leads
+│       ├── super-admin/        # Platform operator UI: overview, organizations, subscriptions/modules, leads, SES email settings
 │       └── tenant/             # Live unified tenant shell (TenantLayout, tenantNav, TenantDashboardPage, TenantAttendancePage; no index.js)
 └── dist/                       # Production/staging build output (gitignored)
 ```

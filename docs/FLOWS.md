@@ -4,10 +4,10 @@ End-to-end user and data flows verified from `ghoulhr` frontend code.
 
 ## `AUTH-01` — Tenant Login, Subdomain Handoff, Forced Password Change & 401 Refresh
 
-- **Screens involved**: Tenant Login (`/`), Change Password (`/change-password`), Target Tenant Dashboard (`/home` or `/dashboard`)
+- **Screens involved**: Tenant Login (`/` or `/login`), Change Password (`/change-password`), Target Tenant Dashboard (`/home` or `/dashboard`)
 - **API calls**: `POST /auth/login`, `POST /auth/handoff/consume`, `GET /auth/session`, `POST /auth/change-password`, `POST /auth/refresh`, `POST /auth/logout`
 - **Steps**:
-  1. User submits credentials on `/` (`useLoginForm('tenant')` → `POST /auth/login` with `credentials: 'include'`).
+  1. User submits credentials on `/` or `/login` (`useLoginForm('tenant')` → `POST /auth/login` with `credentials: 'include'`).
   2. `finalizeLogin()` checks `resolvePostAuthRedirect(user)`. If logging in from a non-tenant host (`localhost` or apex domain) and `user.organizationSubdomain` differs, it redirects the browser to `https://<subdomain>.<domain>/?handoff=<code>` (or `/change-password?handoff=<code>` if `mustChangePassword` is true).
   3. On boot at the tenant subdomain, `AuthProvider` detects `?handoff=`, guards against duplicate execution via `sessionStorage` (`ghoulhr_handoff_<code>`), calls `POST /auth/handoff/consume`, strips `?handoff` from the URL, and fetches `GET /auth/session`.
   4. If `user.mustChangePassword` is true, `AppRoutes` restricts routing to `/change-password`. Submitting a valid 12+ character password calls `POST /auth/change-password` then refreshes `/auth/session` and navigates to `getDefaultDashboardPath(session)`.
@@ -16,7 +16,7 @@ End-to-end user and data flows verified from `ghoulhr` frontend code.
 ```mermaid
 sequenceDiagram
     participant U as "User (Browser)"
-    participant LP as "LoginPage (/)"
+    participant LP as "LoginPage (/ or /login)"
     participant AP as "AuthProvider"
     participant API as "Backend API"
 
@@ -39,16 +39,16 @@ sequenceDiagram
     AP-->>U: Render TenantRoutes (/home or /dashboard)
 ```
 
-## `SA-01` — Organization Provisioning, Module Entitlements & Subscriptions
+## `SA-01` — Organization Provisioning, Module Entitlements, Subscriptions & SES Email
 
-- **Screens involved**: Organizations Directory (`/organizations`), Create / Edit Organization (`/organizations/new`, `/organizations/:id/edit`)
-- **API calls**: `POST /organizations`, `GET /organizations/id/:id`, `PATCH /organizations/id/:id`, `GET /organizations/id/:id/modules`, `PATCH /organizations/id/:id/modules`, `GET /organizations/id/:id/subscription`, `POST /organizations/id/:id/subscription`, `POST /organizations/id/:id/subscription/renew`
+- **Screens involved**: Organizations Directory (`/organizations`), Create / Edit Organization (`/organizations/new`, `/organizations/:id/edit`), Platform Email Settings (`/settings`)
+- **API calls**: `POST /organizations`, `GET /organizations/id/:id`, `PATCH /organizations/id/:id`, `GET /organizations/id/:id/modules`, `PATCH /organizations/id/:id/modules`, `GET /organizations/id/:id/subscription`, `GET /organizations/id/:id/subscriptions`, `POST /organizations/id/:id/subscription`, `POST /organizations/id/:id/subscription/renew`, `POST /organizations/id/:id/regenerate-admin-password`, `POST /organizations/id/:id/email-admin-credentials`, `GET /email/status`, `POST /email/test`
 - **Steps**:
   1. Super Admin opens `/organizations/new`, fills organization, statutory, payroll, admin user, and bank sections, selects initial `enabledModules` (`OrganizationModulesPicker`), and submits `POST /organizations`.
   2. When editing an existing organization at `/organizations/:id/edit`, `OrganizationFormPage` loads `GET /organizations/id/:id` plus two inline panels:
      - **Enabled Modules (`OrganizationModulesPanel`)**: reads `GET /organizations/id/:id/modules` and immediately toggles module entitlements via `PATCH /organizations/id/:id/modules`.
      - **Subscription Plan (`OrganizationSubscriptionPanel`)**: reads current plan (`GET /organizations/id/:id/subscription`) and history (`GET /organizations/id/:id/subscriptions`), and assigns or renews plans (`POST .../subscription` or `.../subscription/renew`).
-  3. On `/organizations`, Super Admin can also soft-delete (`DELETE`), restore (`PATCH .../restore`), or regenerate/email org-admin credentials (`POST .../regenerate-admin-password`, `POST .../email-admin-credentials`).
+  3. On `/organizations`, Super Admin can soft-delete (`DELETE`), restore (`PATCH .../restore`), or regenerate/email org-admin credentials (`POST .../regenerate-admin-password`, `POST .../email-admin-credentials`). Platform Amazon SES configuration can be verified and tested on `/settings` (`GET /email/status`, `POST /email/test`).
 
 ```mermaid
 flowchart TD
@@ -240,15 +240,16 @@ flowchart TD
     OpenJD -->|"POST .../fill or .../cancel"| Closed["FILLED / CANCELLED"]
 ```
 
-## `EMP-01` — 7-Step HR Employee Onboarding Wizard
+## `EMP-01` — 7-Step HR Employee Onboarding Wizard & Credential Delivery
 
-- **Screens involved**: Employee Management & Onboarding Wizard (`/employees`)
-- **API calls**: `GET /settings/employee` (`x-org-id`), `GET /settings/locations` (`x-org-id`), `GET /settings/attendance` (`x-org-id`), `POST /employees/check-duplicate`, `POST /storage/upload`, `POST /employees/hr-onboarding`, `GET /employees/:id`, `PATCH /employees/:id/hr-onboarding`, `GET /employees`
+- **Screens involved**: Employee Management, Onboarding Wizard & Credentials Dialog (`/employees`)
+- **API calls**: `GET /settings/employee` (`x-org-id`), `GET /settings/locations` (`x-org-id`), `GET /settings/attendance` (`x-org-id`), `POST /employees/check-duplicate`, `POST /storage/upload`, `POST /employees/hr-onboarding`, `GET /employees/:id`, `PATCH /employees/:id/hr-onboarding`, `POST /employees/:id/reset-password`, `POST /employees/:id/email-credentials`, `GET /employees`
 - **Steps**:
   1. HR clicks **Add Employee** on `/employees` (`EmployeesPage`), mounting `EmployeeOnboardingWizard` across 7 steps (`Basic info` → `Employment` → `Experience` → `Payroll & bank` → `Compliance` → `Documents` → `System access`).
   2. On mount, the wizard loads org required-field rules, departments, and designations (`GET /settings/employee`) plus active locations (`GET /settings/locations`) and location shifts (`GET /settings/attendance`), and restores any saved device draft from `localStorage` (`ghoulhr_hr_onboarding_draft_<orgId>`).
   3. Typing personal/official email or mobile number runs a debounced (650 ms) `POST /employees/check-duplicate` check that blocks advancing past Step 1 if taken. Profile photos (Step 1) and onboarding documents (Step 6) upload immediately via `POST /storage/upload` sharing a generated `uploadBatchId`.
-  4. On Step 7 submit, `buildFullOnboardingSchema` validates all steps with `zod` and sends `POST /employees/hr-onboarding` (or `PATCH /employees/:id/hr-onboarding` in edit mode). On creation, `EmployeesPage` clears the local draft, refreshes `GET /employees`, and opens a one-time temporary password dialog.
+  4. On Step 7 submit, `buildFullOnboardingSchema` validates all steps with `zod` and sends `POST /employees/hr-onboarding` (or `PATCH /employees/:id/hr-onboarding` in edit mode). On creation, `EmployeesPage` clears the local draft, refreshes `GET /employees`, and opens `EmployeeCredentialsDialog` (which can copy credentials or email them via `POST /employees/:id/email-credentials`).
+  5. For existing employees, users with `employees:reset-password` can click the row key action (**Regenerate credentials**) to call `POST /employees/:id/reset-password` and reopen `EmployeeCredentialsDialog`.
 
 ```mermaid
 flowchart TD
@@ -258,7 +259,9 @@ flowchart TD
     Dup --> Steps2to5["Steps 2-5: Employment, Experience, Payroll & Bank, Compliance"]
     Steps2to5 --> Step6["Step 6: Documents upload (POST /storage/upload)"]
     Step6 --> Step7["Step 7: System Access -> full Zod validation"]
-    Step7 -->|"POST /employees/hr-onboarding"| Creds["Clear draft + refresh GET /employees + Show temporary credentials dialog"]
+    Step7 -->|"POST /employees/hr-onboarding"| Creds["EmployeeCredentialsDialog (copy or POST /employees/:id/email-credentials)"]
+    Dir -->|"Key icon (employees:reset-password)"| Reset["POST /employees/:id/reset-password"]
+    Reset --> Creds
 ```
 
 ## `SET-01` — Organization Holiday Calendar Excel Import & Publishing

@@ -24,7 +24,7 @@ Most features follow:
 
 ```text
 src/features/<feature>/
-├── index.js        # Public barrel exports (missing on tenant, approvals, rbac, settings/biometric)
+├── index.js        # Public barrel exports (missing on tenant, approvals, rbac, settings/biometric; super-admin/index.js omits SettingsPage)
 ├── api/            # Feature HTTP functions wrapping apiFetch
 ├── components/     # Feature-specific UI components
 ├── hooks/          # React Query / form hooks
@@ -42,8 +42,8 @@ src/features/<feature>/
   - Restricted top-level features (`auth`, `super-admin`, `org-admin`, `employees`, `employee-portal`, `settings`) cannot import other top-level features except:
     - `org-admin` → `employees`, `settings`
     - `employees` → `settings/employees`
-    *(Known existing violation: `src/features/super-admin/components/OrganizationModulesPanel.jsx` imports `@/features/rbac/api/rbacApi`.)*
   - `src/features/settings/<tab>/**` may only import `@/shared/**`, settings `shared/`, `api/`, `shell/` (except `shell` itself), its own tab, and declared sibling barrels (`org-structure` → `employees`; `leave` → `locations`; `attendance` → `locations`; `shell` → `organization`, `employees`, `org-structure`, `locations`, `leave`, `attendance`).
+  - *Current lint reality*: `npm run lint` currently reports 50+ `import/no-restricted-paths` errors across 34 files (163 total lint issues: 89 errors, 74 warnings), including `OrganizationModulesPanel.jsx` importing `rbacApi`, restricted features importing `@/features/auth/*` or `@/features/settings/hooks/*`, and `settings/shell` importing newer settings tabs (`timesheet`, `performance`, `skills`, `biometric`, `expense`, `rbac`) not yet added to `eslint.config.js` exceptions.
   - Features/tabs **without** declared restriction zones in `eslint.config.js`: `tenant`, `approvals`, `rbac`, `performance`, `skill-search`, `document-centre`, `expense`, `jd`, `people`, and `settings/{biometric,timesheet,performance,skills}`.
 
 ## Adding New Tenant Screens or Settings Tabs

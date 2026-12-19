@@ -28,13 +28,13 @@ Multi-tenant HRMS React single-page application (`APP_NAME = 'peopleAIQ'` in [sr
    ```bash
    npm install
    ```
-2. Optional local overrides: place `VITE_*` variables in `.env.local` (`*.local` is gitignored in `.gitignore`; note `.env` is tracked in git and holds non-`VITE_` keys).
+2. Optional local overrides: place `VITE_*` variables in `.env.local`. (`.gitignore` ignores `.env`, `.env.*`, and `*.local`, though `.env` currently remains tracked in Git's index until untracked with `git rm --cached .env`.)
 3. Start the Vite dev server:
    ```bash
    npm run dev
    ```
    - Dev server listens on port `5173` (`host: true`) with `allowedHosts` configured for `localhost`, `*.localhost`, `peopleaiq.com`, and `*.peopleaiq.com` (`vite.config.js`).
-   - Tenant login: `http://localhost:5173/` (or `http://<subdomain>.localhost:5173/`).
+   - Tenant login: `http://localhost:5173/` or `http://localhost:5173/login` (or `http://<subdomain>.localhost:5173/`).
    - Super Admin login: `http://localhost:5173/admin-cp`.
 
 ## Scripts (`package.json`)
@@ -55,8 +55,9 @@ Multi-tenant HRMS React single-page application (`APP_NAME = 'peopleAIQ'` in [sr
 | Variable | Purpose |
 | --- | --- |
 | `VITE_API_BASE_URL` | Explicit API origin on `localhost`/`127.0.0.1` (falls back to `http://localhost:8080`) and override on deployed non-localhost hosts (`src/app/config/appConfig.js`). Ignored on `*.localhost`, which always uses `http://<subdomain>.localhost:8080`. |
-| `VITE_API_PATH` | Overrides API path suffix on deployed hosts when `import.meta.env.MODE` is `'staging'` (default `/staging/api/v1`) or `'production'` (default `/ghoulhrms/api/v1`). |
+| `VITE_API_PATH` | Overrides API path suffix on deployed hosts when `import.meta.env.MODE` is `'staging'` (default `/staging/api/v1`) or `'production'` (default `/api/v1`). |
 | `VITE_APP_BASE_PATH` | Overrides the staging app base path (default `/staging` when staging runtime is detected) for tenant subdomain redirects and password-change redirects (`src/shared/utils/tenant.js`). |
+| `VITE_APP_PUBLIC_DOMAIN` | Public apex domain used to format tenant host labels via `getPublicAppDomain()` / `formatTenantHostname()` in `src/app/config/appConfig.js` (defaults to `peopleaiq.com`). |
 | `VITE_BOOTSTRAP_ADMIN_KEY` | Value sent in the `x-bootstrap-admin-key` header for `POST /auth/superadmin/bootstrap` (`src/features/auth/api/authApi.js`). |
 | `VITE_ESS_QA_MOCKS` | Set to `'true'` to return client-side QA mock data for selected ESS leave/attendance reads (`src/features/employee-portal/mocks/essQaMocks.js`). |
 | `VITE_ESS_QA_MOCK_SCENARIO` | Selects the ESS QA mock dataset when `VITE_ESS_QA_MOCKS=true`: `stress` (default), `empty`, or `leap`. |

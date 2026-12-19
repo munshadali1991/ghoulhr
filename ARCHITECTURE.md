@@ -14,8 +14,8 @@
 
 | Condition | Route Tree | Shell |
 | --- | --- | --- |
-| Unauthenticated | `PublicRoutes` ([src/app/routes/PublicRoutes.jsx](src/app/routes/PublicRoutes.jsx)) | Standalone (`/` tenant login, `/admin-cp` super-admin login, `/login` → `/`) |
-| `isAuthenticated && isSuperAdmin` | `SuperAdminRoutes` ([src/app/routes/SuperAdminRoutes.jsx](src/app/routes/SuperAdminRoutes.jsx)) | `DashboardLayout` (`/dashboard`, `/organizations*`, `/leads`) |
+| Unauthenticated | `PublicRoutes` ([src/app/routes/PublicRoutes.jsx](src/app/routes/PublicRoutes.jsx)) | Standalone (`/` & `/login` tenant login, `/admin-cp` super-admin login; `*` → `/login`) |
+| `isAuthenticated && isSuperAdmin` | `SuperAdminRoutes` ([src/app/routes/SuperAdminRoutes.jsx](src/app/routes/SuperAdminRoutes.jsx)) | `DashboardLayout` (`/dashboard`, `/organizations*`, `/leads`, `/settings`) |
 | `isAuthenticated && user.mustChangePassword` | Inline `<Routes>` in `AppRoutes.jsx` | Standalone (`/change-password`; all other paths redirect to `/change-password`) |
 | `isAuthenticated` (all other tenant users) | `RequirePasswordChanged` → `TenantRoutes` ([src/app/routes/TenantRoutes.jsx](src/app/routes/TenantRoutes.jsx)) | Unified `TenantLayout` (ESS + HR routes in one sidebar; unknown paths redirect to `getDefaultDashboardPath(session)`) |
 
@@ -24,12 +24,12 @@
 
 ## 3. State Management
 
-- **Server State**: TanStack React Query v5 ([src/app/queryClient.js](src/app/queryClient.js) sets `retry: 1`, `refetchOnWindowFocus: false`). Most features define query key factories and `useQuery` / `useMutation` hooks under `hooks/`. Older exceptions (`EmployeesPage`, `OrganizationModulesPanel`, `useSuperAdminOrganizations`) use local `useState`/`useEffect` fetching.
+- **Server State**: TanStack React Query v5 ([src/app/queryClient.js](src/app/queryClient.js) sets `retry: 1`, `refetchOnWindowFocus: false`). Most features define query key factories and `useQuery` / `useMutation` hooks under `hooks/`. Select screens/hooks (`EmployeesPage`, `OrganizationFormPage`, `OrganizationModulesPanel`, `useSuperAdminOrganizations`, Super Admin `SettingsPage`) use local `useState`/`useEffect` fetching.
 - **Global Client State**: A single React Context (`AuthContext` in [src/app/providers/authContext.js](src/app/providers/authContext.js)) holds `{ session, user, isAuthenticated, isInitializing, isSuperAdmin, userName, bootstrapError }` and auth actions. No Redux or Zustand.
 - **Form & URL State**: `react-hook-form` + `zod` (`@hookform/resolvers/zod`) for forms; `useSearchParams` for tabs, pagination, and filters (e.g., `/people`, `/leave/requests`, `/attendance`).
 - **Browser Storage**:
-  - `localStorage`: sidebar collapse preference (`ghoulhr.sidebar.collapsed`) and HR onboarding drafts (`ghoulhr_hr_onboarding_draft*`).
-  - `sessionStorage`: one-time handoff replay guard (`ghoulhr_handoff_<code>`).
+  - `localStorage`: sidebar collapse preference (`ghoulhr.sidebar.collapsed`), HR onboarding drafts (`ghoulhr_hr_onboarding_draft_<orgId>`), performance assessment drafts (`ghoulhr_performance_draft_<assessmentId>`), and attendance shift clock format (`ghoulhr-attendance-clock-format`).
+  - `sessionStorage`: one-time handoff replay guard (`ghoulhr_handoff_<code>`) and performance builder banner dismissal (`ghoulhr.performance.templateBannerDismissed`).
   - Auth tokens are **never** stored in `localStorage`; `readSession()` / `clearSession()` ([src/shared/utils/session.js](src/shared/utils/session.js)) actively delete legacy `ghoulhr_session` storage keys and `?session=` query params.
 
 ## 4. API Layer
@@ -39,7 +39,7 @@
     - `*.localhost` → `http://<subdomain>.localhost:8080`
     - `localhost` / `127.0.0.1` → `VITE_API_BASE_URL` or `http://localhost:8080`
     - Deployed host with `VITE_API_BASE_URL` → `VITE_API_BASE_URL` (trailing slash stripped)
-    - Deployed host without `VITE_API_BASE_URL` → `{origin}/staging/api/v1` (staging) or `{origin}/ghoulhrms/api/v1` (production), overridable via `VITE_API_PATH`
+    - Deployed host without `VITE_API_BASE_URL` → `{origin}/staging/api/v1` (staging) or `{origin}/api/v1` (production), overridable via `VITE_API_PATH` (public tenant host labels use `VITE_APP_PUBLIC_DOMAIN` via `formatTenantHostname()`, defaulting to `peopleaiq.com`)
   - Sets `credentials: 'include'` (HttpOnly cookies) and `Content-Type: application/json` when `body` is present and not `FormData`.
   - **401 Single-Flight Refresh**: On `401` (unless `_skipAuthRetry` is true or `path` is a public `/auth/*` path), awaits a shared `POST /auth/refresh` promise and retries once. If refresh fails, dispatches `SESSION_EXPIRED_EVENT` (`ghoulhr:session-expired`) so `AuthProvider` logs out.
   - **403 Password Gate**: If `res.status === 403 && payload?.code === 'PASSWORD_CHANGE_REQUIRED'`, redirects to `${getAppBasePath()}/change-password`.

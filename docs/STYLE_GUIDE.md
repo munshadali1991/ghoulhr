@@ -4,9 +4,9 @@ Verified design tokens, theming, and shared UI components in `ghoulhr`.
 
 ## 1. Styling & Theme Architecture
 
-- **Framework**: MUI v7 (`@mui/material`) + Emotion `sx` props + [src/index.css](src/index.css) base reset.
-- **Theme Builder**: [src/shared/theme/createAppTheme.js](src/shared/theme/createAppTheme.js) configures `createTheme` with CSS variables (`colorSchemeSelector: 'data'`, `defaultColorScheme: 'light'`), `shape.borderRadius: 8`, and `fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, sans-serif'`.
-- **Color Schemes**: Light and dark token sets are defined in [src/shared/theme/tokens.js](src/shared/theme/tokens.js) (`light` is active by default; no dark-mode toggle UI is currently wired).
+- **Framework**: MUI v7 (`@mui/material`) + Emotion `sx` props + [src/index.css](../src/index.css) base reset.
+- **Theme Builder**: [src/shared/theme/createAppTheme.js](../src/shared/theme/createAppTheme.js) configures `createTheme` with CSS variables (`colorSchemeSelector: 'data'`, `defaultColorScheme: 'light'`), `shape.borderRadius: 8`, and `fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, sans-serif'`.
+- **Color Schemes**: Light and dark token sets are defined in [src/shared/theme/tokens.js](../src/shared/theme/tokens.js) (`light` is active by default; no dark-mode toggle UI is currently wired).
 
 ## 2. Design Tokens (`src/shared/theme/tokens.js` & `surfaces.js`)
 
@@ -26,7 +26,7 @@ Verified design tokens, theming, and shared UI components in `ghoulhr`.
 ### Custom Theme Tokens (`theme.palette.custom.*`)
 
 - `brand`: `gradientPrimary` (`135deg, #667eea → #764ba2` light), `gradientLogin`, `gradientLoginButton`, `gradientOnboarding` (`135deg, #2563eb → #1e3a5f` light), `onBrand` (`#FFFFFF`).
-- `surfaces`: `subtle` (`#F9FAFB` light / `#1E293B` dark), `muted`, `inset`, `progressTrack`, `wash`, `draftBarShadow`. Also exposed as `surface.*` `sx` callbacks in [src/shared/theme/surfaces.js](src/shared/theme/surfaces.js), alongside `shiftBarGradient` and `sectionPanelGradient`.
+- `surfaces`: `subtle` (`#F9FAFB` light / `#1E293B` dark), `muted`, `inset`, `progressTrack`, `wash`, `draftBarShadow`. Also exposed as `surface.*` `sx` callbacks in [src/shared/theme/surfaces.js](../src/shared/theme/surfaces.js), alongside `shiftBarGradient` and `sectionPanelGradient`.
 - `card`: `border` (`#E2E8F0` / `#334155`), `shadow`. `MuiCard` applies these via `styleOverrides.root`.
 - `crud`: `create` (`#10B981`), `view` (`#3B82F6`), `update` (`#F59E0B`), `delete` (`#EF4444`).
 - `accent`, `chart`, `attendance`, `metrics`, `login`: feature-specific color tokens.
@@ -43,8 +43,8 @@ Desktop `sm` sizes activate at `@media (min-width:600px)`:
 - `MuiButton` defaults: `size="medium"`, `textTransform: 'none'`, `fontWeight: 500`.
 - `buttonSizes`: `small` (`height: 32`, `px: 12`), `medium` (`height: 40`, `px: 16`), `large` (`height: 48`, `px: 24`).
 - `MuiIconButton` defaults to `size="small"`.
-- Sidebar drawer widths ([src/shared/components/layout/sidebarLayout.js](src/shared/components/layout/sidebarLayout.js)): `DRAWER_WIDTH = 280`, `DRAWER_WIDTH_COLLAPSED = 72`.
-- Settings container widths ([src/shared/components/settings/settingsLayout.js](src/shared/components/settings/settingsLayout.js)): `SETTINGS_PAGE_MAX_WIDTH = 1200`, `SETTINGS_PAGE_WIDE_MAX_WIDTH = 1320`.
+- Sidebar drawer widths ([src/shared/components/layout/sidebarLayout.js](../src/shared/components/layout/sidebarLayout.js)): `DRAWER_WIDTH = 280`, `DRAWER_WIDTH_COLLAPSED = 72`.
+- Settings container widths ([src/shared/components/settings/settingsLayout.js](../src/shared/components/settings/settingsLayout.js)): `SETTINGS_PAGE_MAX_WIDTH = 1200`, `SETTINGS_PAGE_WIDE_MAX_WIDTH = 1320`.
 
 ## 3. Shared Component Primitives (`src/shared/components/`)
 
